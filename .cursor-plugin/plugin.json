@@ -1,0 +1,8 @@
+{
+  "name": "agent-done-notify",
+  "description": "macOS dialog + speech when the Cursor agent finishes, with a dynamic message from the task transcript.",
+  "version": "1.0.0",
+  "author": {
+    "name": "Payzy"
+  }
+}
