@@ -1,68 +1,57 @@
-# agent-done-notify
+# cursor-alert
 
-macOS alert dialog + speech when the Cursor agent finishes. The message is built from the last user task in the conversation transcript.
+macOS alert dialog + short speech when the Cursor agent finishes. The dialog shows your last task; voice says **"Cursor agent work complete."**
 
-## Quick install (one developer)
+**Requirements:** macOS, Cursor with hooks enabled.
 
-**Hook only:**
+## Install (one command)
+
 ```bash
-./scripts/install-user-hook.sh
-```
-
-**Skill only** (agent can help install/troubleshoot):
-```bash
-./scripts/install-skill.sh
-```
-
-**Both:**
-```bash
+git clone https://github.com/Shirsh3/cursor-alert.git
+cd cursor-alert
 ./scripts/install-all.sh
 ```
 
 Restart Cursor.
 
-## Share with your team
+## Install options
 
-### Option A — Team Marketplace (recommended for Payzy)
+| Script | Installs |
+|--------|----------|
+| `./scripts/install-user-hook.sh` | Hook only (`~/.cursor/hooks/`) |
+| `./scripts/install-skill.sh` | Skill only (`~/.cursor/skills/agent-done-notify/`) |
+| `./scripts/install-all.sh` | Hook + skill |
 
-Requires **Cursor Teams or Enterprise**.
+After installing the skill, use `/agent-done-notify` in Cursor chat for setup help.
 
-1. Push this folder to a GitHub/GitLab repo (monorepo or standalone).
-2. In [Cursor Dashboard → Settings → Plugins](https://cursor.com/dashboard), add a **Team Marketplace**.
-3. **Import from repo** and add the `agent-done-notify` plugin.
-4. Set distribution: **Default On** or **Required** for your team group.
+## How it works
+
+- When the **agent finishes** and you're **in another app** (Slack, browser, etc.) → dialog + speech
+- When you're **already in Cursor** → silent (no interrupt)
+- Dialog message is dynamic (your last prompt); speech is always short
+
+## Manual test
+
+Switch to another app, then run:
+
+```bash
+~/.cursor/hooks/speak-done.sh
+```
+
+## Uninstall
+
+```bash
+rm -f ~/.cursor/hooks/speak-done.sh
+rm -rf ~/.cursor/skills/agent-done-notify
+# Remove the "stop" entry from ~/.cursor/hooks.json if you added it
+```
+
+## Share with a team (Cursor Teams / Enterprise)
+
+Import this repo in [Cursor Dashboard → Plugins → Team Marketplace](https://cursor.com/dashboard).
 
 Docs: [cursor.com/docs/plugins](https://cursor.com/docs/plugins)
 
-### Option B — Public Cursor Marketplace
-
-For open-source sharing with review:
-
-1. Publish the repo publicly.
-2. Submit at [cursor.com/marketplace/publish](https://cursor.com/marketplace/publish).
-3. Cursor manually reviews before listing.
-
-### Option C — Install script in an internal repo
-
-Add to your team onboarding docs:
-
-```bash
-git clone <your-repo-url>
-cd agent-done-notify && ./scripts/install-user-hook.sh
-```
-
-### Option D — Project hooks (per repo)
-
-Copy `hooks/speak-done.sh` into `.cursor/hooks/` and merge `hooks/hooks.json` into `.cursor/hooks.json` at the project root. Works for that repo only; not global.
-
-## Skill vs plugin
-
-| Approach | Auto-installs hooks? | Best for |
-|----------|----------------------|----------|
-| **Plugin** | Yes | Team-wide distribution |
-| **Skill** | No (instructions only) | Helping the agent set up hooks on request |
-| **install script** | Yes (manual run) | Small teams without Teams plan |
-
 ## Platform note
 
-**macOS only.** Linux/Windows teammates need a different hook implementation.
+**macOS only** (`osascript`, `say`). Linux/Windows need a different implementation.
